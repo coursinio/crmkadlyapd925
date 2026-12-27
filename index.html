@@ -312,7 +312,7 @@ nav button.mid-btn.active .mid-ico { background: var(--red); box-shadow: 0 4px 1
       <option value="ПК-925">ПК-925</option>
     </select>
     <div>
-      <h1 id="hd-title">Расписание</h1>
+      <h1 id="hd-title">ПАРЫ</h1>
       <p id="hd-sub">ПД-925/4</p>
     </div>
   </div>
@@ -514,7 +514,7 @@ nav button.mid-btn.active .mid-ico { background: var(--red); box-shadow: 0 4px 1
 
 <!-- НИЖНЯЯ НАВИГАЦИЯ: ПРОФИЛЬ ПО СЕРЕДИНЕ -->
 <nav id="b-nav">
-  <button class="active" onclick="swTab('schedule','ПАРЫ',this)"><i data-lucide="calendar-days" style="width:18px;height:18px;"></i><span>Пары</span></button>
+  <button class="active" onclick="swTab('schedule','ПАРЫ',this)"><i data-lucide="calendar-days" style="width:18px;height:18px;"></i><span>Расписание</span></button>
   <button onclick="swTab('grades','Оценки',this)"><i data-lucide="graduation-cap" style="width:18px;height:18px;"></i><span>Оценки</span></button>
   <button class="mid-btn" onclick="swTab('profile','Профиль',this)"><div class="mid-ico"><i data-lucide="user-circle" style="width:22px;height:22px;"></i></div><span>Я</span></button>
   <button onclick="swTab('tasks','Задания',this)"><i data-lucide="clipboard-list" style="width:18px;height:18px;"></i><span>Задания</span></button>
@@ -595,14 +595,12 @@ function syncGroupHeaderUI() {
   if (badge) badge.textContent = shortName;
 
   if (canSwitchGroups()) {
-    if (badge) badge.style.display = 'none';
-    if (sw) {
-      sw.style.display = 'inline-block';
-      sw.value = currentGroup;
-    }
+    if (badge) badge.style.setProperty('display', 'none', 'important');
+    if (sw) sw.style.setProperty('display', 'inline-block', 'important');
+    if (sw) sw.value = currentGroup;
   } else {
-    if (sw) sw.style.display = 'none';
-    if (badge) badge.style.display = 'block';
+    if (sw) sw.style.setProperty('display', 'none', 'important');
+    if (badge) badge.style.setProperty('display', 'inline-block', 'important');
   }
 }
 
@@ -1305,30 +1303,74 @@ document.getElementById('group-switcher').value = currentGroup;
 document.getElementById('hd-sub').textContent = currentGroup;
 let _autoSyncTimer = null;
 
-async function silentAutoRefresh() {
-  if (document.hidden || !currentUser) return;
-  try {
-    await Promise.allSettled([
-      typeof loadSchedule === 'function' ? loadSchedule(false) : null,
-      typeof loadGrades === 'function' ? loadGrades() : null,
-      typeof loadAttendance === 'function' ? loadAttendance() : null,
-      typeof loadTasks === 'function' ? loadTasks() : null,
-      typeof loadNews === 'function' ? loadNews() : null,
-      typeof renderGradeRequests === 'function' ? renderGradeRequests() : null,
-    ]);
-  } catch (e) {}
-}
+(function () {
+  const SYNC_INTERVAL = 30;
+  let secondsLeft = SYNC_INTERVAL;
+  let timerId = null;
 
-function startAutoRefresh(intervalMs = 45000) {
-  if (_autoSyncTimer) clearInterval(_autoSyncTimer);
-  _autoSyncTimer = setInterval(silentAutoRefresh, intervalMs);
-}
+  function renderTimer() {
+    let el = document.getElementById('ngok-sync-timer');
+    if (!el) {
+      const btn = document.querySelector('button[onclick*="loadSchedule"]');
+      if (!btn || !btn.parentNode) return;
+      el = document.createElement('span');
+      el.id = 'ngok-sync-timer';
+      el.style.cssText = 'font-size:11px;color:var(--sub,#94a3b8);margin-left:6px;min-width:24px;text-align:center;font-variant-numeric:tabular-nums;user-select:none;';
+      btn.parentNode.insertBefore(el, btn.nextSibling);
+      btn.addEventListener('click', () => {
+        secondsLeft = SYNC_INTERVAL;
+        renderTimer();
+      });
+    }
+    el.textContent = secondsLeft + 'с';
+  }
 
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) silentAutoRefresh();
-});
+  async function runSync() {
+    if (document.hidden || typeof currentUser === 'undefined' || !currentUser) return;
+    try {
+      await Promise.allSettled([
+        typeof loadSchedule === 'function' ? loadSchedule(false) : null,
+        typeof loadGrades === 'function' ? loadGrades() : null,
+        typeof loadAttendance === 'function' ? loadAttendance() : null,
+        typeof loadTasks === 'function' ? loadTasks() : null,
+        typeof loadNews === 'function' ? loadNews() : null,
+        typeof renderGradeRequests === 'function' ? renderGradeRequests() : null,
+      ]);
+    } catch (_) {}
+  }
 
-startAutoRefresh(45000);
+  function start() {
+    if (timerId) clearInterval(timerId);
+    secondsLeft = SYNC_INTERVAL;
+    renderTimer();
+
+    timerId = setInterval(async () => {
+      if (document.hidden || typeof currentUser === 'undefined' || !currentUser) return;
+      secondsLeft--;
+      if (secondsLeft <= 0) {
+        secondsLeft = SYNC_INTERVAL;
+        renderTimer();
+        await runSync();
+      } else {
+        renderTimer();
+      }
+    }, 1000);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && typeof currentUser !== 'undefined' && currentUser) {
+      secondsLeft = SYNC_INTERVAL;
+      renderTimer();
+      runSync();
+    }
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();
 
 initApp();
 </script>
