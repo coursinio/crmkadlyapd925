@@ -1030,7 +1030,7 @@ function renderSchedule() {
   if (!flt.length) { box.innerHTML = '<div class="empty">Пар нет</div>'; return; }
   const grp = {}; flt.forEach(x => (grp[x.day] = grp[x.day]||[]).push(x));
   box.innerHTML = Object.entries(grp).map(([day, list]) => `
-    <div class="day-box"><div class="day-hd"><span>${esc(day)}</span><span>${list.length} пар</span></div>
+    <div class="day-box"><div class="day-hd"><span>${esc(day)}</span><span>${list.length} ${list.length % 10 === 1 && list.length % 100 !== 11 ? 'пара' : [2, 3, 4].includes(list.length % 10) && ![12, 13, 14].includes(list.length % 100) ? 'пары' : 'пар'}</span></div>
     ${list.map(l => `<div class="l-row"><div class="l-time"><div class="l-num">${esc(l.num)}</div><div class="l-hr">${esc(l.time)}</div></div>
     <div class="l-info"><div class="l-subj">${esc(l.subj)}</div><div class="l-teach">${esc(l.teach)}</div></div>
     <div class="l-room">${l.link?`<a href="${esc(l.link)}" target="_blank" class="onl-btn">Войти</a>`:''}<span style="font-size:11px;font-weight:700;">${esc(l.room||'—')}</span></div></div>`).join('')}</div>`).join('');
