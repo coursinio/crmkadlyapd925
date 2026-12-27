@@ -1304,7 +1304,7 @@ document.getElementById('hd-sub').textContent = currentGroup;
 let _autoSyncTimer = null;
 
 (function () {
-  const SYNC_INTERVAL = 30;
+  const SYNC_INTERVAL = 45;
   let secondsLeft = SYNC_INTERVAL;
   let timerId = null;
 
@@ -1315,21 +1315,21 @@ let _autoSyncTimer = null;
       if (!btn || !btn.parentNode) return;
       el = document.createElement('span');
       el.id = 'ngok-sync-timer';
-      el.style.cssText = 'font-size:11px;color:var(--sub,#94a3b8);margin-left:6px;min-width:24px;text-align:center;font-variant-numeric:tabular-nums;user-select:none;';
+      el.style.cssText = 'font-size:11px;color:var(--sub,#94a3b8);margin-left:6px;min-width:26px;text-align:center;font-variant-numeric:tabular-nums;user-select:none;';
       btn.parentNode.insertBefore(el, btn.nextSibling);
       btn.addEventListener('click', () => {
         secondsLeft = SYNC_INTERVAL;
         renderTimer();
       });
     }
-    el.textContent = secondsLeft + 'с';
+    el.textContent = secondsLeft + 'сек.';
   }
 
   async function runSync() {
-    if (document.hidden || typeof currentUser === 'undefined' || !currentUser) return;
+    if (document.hidden) return;
     try {
       await Promise.allSettled([
-        typeof loadSchedule === 'function' ? loadSchedule(false) : null,
+        typeof loadSchedule === 'function' ? loadSchedule(true) : null,
         typeof loadGrades === 'function' ? loadGrades() : null,
         typeof loadAttendance === 'function' ? loadAttendance() : null,
         typeof loadTasks === 'function' ? loadTasks() : null,
@@ -1345,7 +1345,7 @@ let _autoSyncTimer = null;
     renderTimer();
 
     timerId = setInterval(async () => {
-      if (document.hidden || typeof currentUser === 'undefined' || !currentUser) return;
+      if (document.hidden) return;
       secondsLeft--;
       if (secondsLeft <= 0) {
         secondsLeft = SYNC_INTERVAL;
@@ -1358,7 +1358,7 @@ let _autoSyncTimer = null;
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && typeof currentUser !== 'undefined' && currentUser) {
+    if (!document.hidden) {
       secondsLeft = SYNC_INTERVAL;
       renderTimer();
       runSync();
@@ -1370,6 +1370,20 @@ let _autoSyncTimer = null;
   } else {
     start();
   }
+})();
+(function hideDuplicateGroupBadge() {
+  function cleanHeader() {
+    const sw = document.getElementById('group-switcher');
+    if (!sw) return;
+    const swVisible = window.getComputedStyle(sw).display !== 'none';
+    const badge = document.getElementById('group-badge') || sw.previousElementSibling;
+    if (badge && swVisible) {
+      badge.style.setProperty('display', 'none', 'important');
+    }
+  }
+  cleanHeader();
+  setTimeout(cleanHeader, 300);
+  setTimeout(cleanHeader, 1000);
 })();
 
 initApp();
