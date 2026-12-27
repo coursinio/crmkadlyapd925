@@ -514,7 +514,7 @@ nav button.mid-btn.active .mid-ico { background: var(--red); box-shadow: 0 4px 1
 
 <!-- НИЖНЯЯ НАВИГАЦИЯ: ПРОФИЛЬ ПО СЕРЕДИНЕ -->
 <nav id="b-nav">
-  <button class="active" onclick="swTab('schedule','Список пар',this)"><i data-lucide="calendar-days" style="width:18px;height:18px;"></i><span>Пары</span></button>
+  <button class="active" onclick="swTab('schedule','ПАРЫ',this)"><i data-lucide="calendar-days" style="width:18px;height:18px;"></i><span>Пары</span></button>
   <button onclick="swTab('grades','Оценки',this)"><i data-lucide="graduation-cap" style="width:18px;height:18px;"></i><span>Оценки</span></button>
   <button class="mid-btn" onclick="swTab('profile','Профиль',this)"><div class="mid-ico"><i data-lucide="user-circle" style="width:22px;height:22px;"></i></div><span>Я</span></button>
   <button onclick="swTab('tasks','Задания',this)"><i data-lucide="clipboard-list" style="width:18px;height:18px;"></i><span>Задания</span></button>
@@ -1303,6 +1303,32 @@ async function switchGroup(newGroup) {
 
 document.getElementById('group-switcher').value = currentGroup;
 document.getElementById('hd-sub').textContent = currentGroup;
+let _autoSyncTimer = null;
+
+async function silentAutoRefresh() {
+  if (document.hidden || !currentUser) return;
+  try {
+    await Promise.allSettled([
+      typeof loadSchedule === 'function' ? loadSchedule(false) : null,
+      typeof loadGrades === 'function' ? loadGrades() : null,
+      typeof loadAttendance === 'function' ? loadAttendance() : null,
+      typeof loadTasks === 'function' ? loadTasks() : null,
+      typeof loadNews === 'function' ? loadNews() : null,
+      typeof renderGradeRequests === 'function' ? renderGradeRequests() : null,
+    ]);
+  } catch (e) {}
+}
+
+function startAutoRefresh(intervalMs = 45000) {
+  if (_autoSyncTimer) clearInterval(_autoSyncTimer);
+  _autoSyncTimer = setInterval(silentAutoRefresh, intervalMs);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) silentAutoRefresh();
+});
+
+startAutoRefresh(45000);
 
 initApp();
 </script>
