@@ -670,23 +670,38 @@ async function initAuth(tgUser) {
   if (found) {
     applyUserSession(found);
   } else {
-    const { data: rData } = await sb.from('group_roster').select('*').eq('group_name', currentGroup).order('full_name', { ascending: true });
-    const list = (rData && rData.length) ? rData.map(r => r.full_name) : (currentGroup === 'ПД-925/4' ? DEFAULT_STUDENTS : []);
-    const taken = new Set(allUsers.filter(u => (u.group_name || 'ПД-925/4') === currentGroup).map(u => u.student_name));
+        const { data: rData } = await sb.from('group_roster').select('full_name, group_name').order('full_name', { ascending: true });
+    const list = (rData && rData.length)
+      ? rData.map(r => `${r.full_name} (${r.group_name})`)
+      : DEFAULT_STUDENTS.map(name => `${name} (ПД-925/4)`);
+    const taken = new Set(allUsers.map(u => `${u.student_name} (${u.group_name || 'ПД-925/4'})`));
     const free = list.filter(s => !taken.has(s));
     fillSelect('reg-student-select', free.length ? free : list);
-    document.getElementById('reg-modal').classList.add('open');
+       document.getElementById('reg-modal').classList.add('open');
   }
 }
 
 async function registerUser() {
   const tgUser = tg?.initDataUnsafe?.user;
   if (!tgUser) return;
-  const student_name = document.getElementById('reg-student-select').value;
-  const { data, error } = await sb.from('group_users').insert([{ tg_id: Number(tgUser.id), student_name, username: tgUser.username || '', role: 'student', group_name: currentGroup }]).select().single();
+  const rawVal = document.getElementById('reg-student-select').value;
+  const m = rawVal.match(/^(.+?)\s*\(([^)]+)\)$/);
+  const student_name = m ? m[1].trim() : rawVal.trim();
+  const group_name = m ? m[2].trim() : currentGroup;
+
+  const { data, error } = await sb.from('group_users').insert([{
+    tg_id: Number(tgUser.id),
+    student_name,
+    username: tgUser.username || '',
+    role: 'student',
+    group_name
+  }]).select().single();
+
   if (error) return alert('Ошибка: ' + error.message);
   document.getElementById('reg-modal').classList.remove('open');
   localStorage.setItem('ngok_selected_student', student_name);
+  currentGroup = group_name;
+  localStorage.setItem('ngok_active_group', currentGroup);
   applyUserSession(data);
   await loadRoster();
   renderGrades(); renderProfile();
