@@ -932,12 +932,20 @@ async function loadUsersList() {
     <div class="r-item">
       <div style="min-width:0;flex:1;"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;">${esc(u.student_name)}</div><div style="font-size:11px;color:var(--sub);">ID: ${u.tg_id} • ${esc(u.group_name || 'ПД-925/4')}</div></div>
       ${isProtectedAdmin(u.tg_id) ? `<span class="lock-badge">Администратор</span>` : `
-        <select style="width:120px;padding:5px;font-size:11px;" onchange="sb.from('group_users').update({role:this.value}).eq('tg_id',${u.tg_id})">
+        <select style="width:120px;padding:5px;font-size:11px;" onchange="changeUserRole(${u.tg_id}, this.value)".eq('tg_id',${u.tg_id})">
           <option value="student" ${u.role==='student'?'selected':''}>Студент</option><option value="deputy" ${u.role==='deputy'?'selected':''}>Зам. старосты</option><option value="starosta" ${u.role==='starosta'?'selected':''}>Староста</option><option value="curator" ${u.role==='curator'?'selected':''}>Куратор</option><option value="admin" ${u.role==='admin'?'selected':''}>Админ</option>
         </select>
         <button class="btn-ic del" onclick="if(confirm('Отвязать?'))sb.from('group_users').delete().eq('tg_id',${u.tg_id}).then(loadUsersList)"><i data-lucide="user-x" style="width:15px;height:15px;"></i></button>`}
     </div>`).join('');
   lucide.createIcons();
+}
+
+async function changeUserRole(tgId, newRole) {
+  const { error } = await sb.from('group_users').update({ role: newRole }).eq('tg_id', tgId);
+  if (error) {
+    alert('Ошибка сохранения роли: ' + error.message);
+  }
+  await loadUsersList();
 }
 
 async function loadTasks() { const { data } = await sb.from('tasks').select('*').eq('group_name', currentGroup).order('deadline', { ascending: true }); allTasks = data || []; renderTasks(); }
