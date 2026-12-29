@@ -316,9 +316,13 @@ nav button.mid-btn.active .mid-ico { background: var(--red); box-shadow: 0 4px 1
       <p id="hd-sub">ПД-925/4</p>
     </div>
   </div>
-  <div class="chip" id="role-chip"><i data-lucide="user" style="width:12px;height:12px;"></i><span id="role-lbl">Проверка...</span></div>
+  <div style="display:flex;align-items:center;gap:6px;">
+    <span id="last-sync-time" style="font-size:10px;color:var(--sub);font-weight:600;white-space:nowrap;"></span>
+    <div class="chip" id="role-chip"><i data-lucide="user" style="width:12px;height:12px;"></i><span id="role-lbl">Проверка...</span></div>
+  </div>
 </header>
 <div class="container">
+
   <div id="sec-schedule" class="sec active">
     <div class="row">
       <select id="f-day" onchange="renderSchedule()"><option value="">Все дни недели</option></select>
@@ -409,7 +413,7 @@ nav button.mid-btn.active .mid-ico { background: var(--red); box-shadow: 0 4px 1
       <button class="a-tab active" onclick="swAdmin('grade',this)"><i data-lucide="award" style="width:14px;height:14px;"></i><span>Оценки</span></button>
       <button class="a-tab" onclick="swAdmin('att',this)"><i data-lucide="user-check" style="width:14px;height:14px;"></i><span>Посещамость</span></button>
       <button class="a-tab" onclick="swAdmin('task',this)"><i data-lucide="book-plus" style="width:14px;height:14px;"></i><span>Домашние задания</span></button>
-      <button class="a-tab" onclick="swAdmin('news',this)"><i data-lucide="megaphone" style="width:14px;height:14px;"></i><span>Объявить</span></button>
+      <button class="a-tab" id="tab-news" onclick="swAdmin('news',this)"><i data-lucide="megaphone" style="width:14px;height:14px;"></i><span>Объявить</span></button>
       <button class="a-tab" onclick="swAdmin('roster',this)"><i data-lucide="users" style="width:14px;height:14px;"></i><span>Группа</span></button>
       <button class="a-tab" onclick="swAdmin('roles',this)"><i data-lucide="shield" style="width:14px;height:14px;"></i><span>Права</span></button>
     </div>
@@ -707,32 +711,64 @@ async function registerUser() {
 
 function applyUserSession(user) {
   currentUser = user;
+
+  // Жёстко закрепляем группу за студентом и младшим активом (переключать группы могут только админ и куратор)
   if (!canSwitchGroups() && user.group_name && GROUPS_ORDER.includes(user.group_name)) {
     currentGroup = user.group_name;
     localStorage.setItem('ngok_active_group', currentGroup);
   }
   syncGroupHeaderUI();
+
   document.getElementById('role-lbl').textContent = ROLE_NAMES[user.role] || 'Студент';
+
+  const studFilter = document.getElementById('f-g-stud');
+
   if (canManage()) {
+    // Доступ для: Зам. старосты, Староста, Куратор, Админ
     document.getElementById('role-chip').classList.add('staff');
     document.getElementById('nav-adm').style.display = 'flex';
     document.getElementById('prof-stud-picker-wrap').style.display = 'block';
+    if (studFilter) studFilter.style.display = 'block';
+
     updateWhitelistUI();
     loadUsersList();
+
+    const saved = localStorage.getItem('ngok_selected_student');
+    if (saved && [...studFilter.options].some(o => o.value === saved)) {
+      studFilter.value = saved;
+    }
+    if (saved && [...document.getElementById('prof-stud-select').options].some(o => o.value === saved)) {
+      document.getElementById('prof-stud-select').value = saved;
+    }
+    const isAdminUser = isProtectedAdmin(user.tg_id) || user.role === 'admin';
+    const newsTab = document.getElementById('tab-news');
+    const tabsGrid = document.querySelector('.a-tabs');
+    if (newsTab) newsTab.style.display = isAdminUser ? 'flex' : 'none';
+    if (tabsGrid) tabsGrid.style.gridTemplateColumns = isAdminUser ? 'repeat(6, 1fr)' : 'repeat(5, 1fr)';
+
+  } else {
+    // Строгий режим для обычного студента: только его ФИО и его группа
+    document.getElementById('nav-adm').style.display = 'none';
+    document.getElementById('prof-stud-picker-wrap').style.display = 'none';
+    localStorage.setItem('ngok_selected_student', user.student_name);
+
+    if (studFilter) {
+      studFilter.innerHTML = `<option value="${escAttr(user.student_name)}">${esc(user.student_name)}</option>`;
+      studFilter.value = user.student_name;
+      // Скрываем сам выпадающий список студентов, чтобы не было лишнего элемента
+      const glassWrap = studFilter.closest('.g-sel-wrap');
+      if (glassWrap) glassWrap.style.display = 'none';
+      else studFilter.style.display = 'none';
+    }
   }
-  const saved = localStorage.getItem('ngok_selected_student');
-  const target = saved !== null ? saved : (user.role === 'student' ? user.student_name : '');
-  if ([...document.getElementById('f-g-stud').options].some(o => o.value === target)) {
-    document.getElementById('f-g-stud').value = target;
-  }
-  if (target && [...document.getElementById('prof-stud-select').options].some(o => o.value === target)) {
-    document.getElementById('prof-stud-select').value = target;
-  }
-  renderGrades(); renderProfile();
+
+  renderGrades();
+  renderProfile();
   const sugLbl = document.getElementById('sug-stud-label');
   if (sugLbl) sugLbl.textContent = user.student_name;
   renderGradeRequests();
 }
+
 
 function onStudentFilterChange() {
   const val = document.getElementById('f-g-stud').value;
@@ -806,13 +842,22 @@ function renderProfile() {
   lucide.createIcons();
 }
 async function loadGrades() {
-  const { data } = await sb.from('grades').select('*').eq('group_name', currentGroup).order('created_at', { ascending: false });
+  let query = sb.from('grades').select('*').eq('group_name', currentGroup).order('created_at', { ascending: false });
+  if (currentUser && !canManage()) query = query.eq('student_name', currentUser.student_name);
+  const { data } = await query;
   allGrades = data || [];
   renderGrades();
 }
 
+async function loadAttendance() {
+  let query = sb.from('attendance').select('*').eq('group_name', currentGroup).order('date', { ascending: false });
+  if (currentUser && !canManage()) query = query.eq('student_name', currentUser.student_name);
+  const { data } = await query;
+  allAttendance = data || [];
+}
+
 function renderGrades() {
-  const st = document.getElementById('f-g-stud').value;
+  const st = (currentUser && !canManage()) ? currentUser.student_name : document.getElementById('f-g-stud').value;
   const sbj = document.getElementById('f-g-subj').value;
   const list = document.getElementById('g-list');
   const flt = allGrades.filter(g => (!st || g.student_name === st) && (!sbj || g.subject === sbj));
@@ -852,11 +897,6 @@ async function addGrade() {
   const { error } = await sb.from('grades').insert([{ student_name, subject, grade, comment, group_name: currentGroup }]);
   if (!error) { document.getElementById('g-comm').value = ''; await loadGrades(); renderProfile(); alert('Оценка сохранена'); }
   else alert(error.message);
-}
-
-async function loadAttendance() {
-  const { data } = await sb.from('attendance').select('*').eq('group_name', currentGroup).order('date', { ascending: false });
-  allAttendance = data || [];
 }
 
 async function addAttendance() {
@@ -981,6 +1021,9 @@ function renderNews() {
 }
 
 async function addNews() {
+  const isAdminUser = currentUser && (isProtectedAdmin(currentUser.tg_id) || currentUser.role === 'admin');
+  if (!isAdminUser) return alert('Публиковать объявления может только администратор');
+
   const title = document.getElementById('n-title').value.trim(), body = document.getElementById('n-body').value.trim();
   if (!title || !body) return alert('Заполните поля');
   const authorRole = ROLE_NAMES[currentUser?.role] || 'Староста';
@@ -1066,7 +1109,16 @@ function parseCSV(s) {
 }
 function fillSelect(id, arr, keep) { const s = document.getElementById(id); if (!keep) s.innerHTML = ''; arr.forEach(v => { const o=document.createElement('option'); o.value=v; o.textContent=v; s.appendChild(o); }); }
 function swTab(id, title, btn) { document.querySelectorAll('.sec').forEach(x=>x.classList.remove('active')); document.getElementById('sec-'+id).classList.add('active'); document.querySelectorAll('#b-nav button').forEach(x=>x.classList.remove('active')); btn.classList.add('active'); document.getElementById('hd-title').textContent = title; if(id==='profile')renderProfile(); lucide.createIcons(); }
-function swAdmin(id, btn) { document.querySelectorAll('.a-pan').forEach(x=>x.classList.remove('active')); document.getElementById('ap-'+id).classList.add('active'); document.querySelectorAll('.a-tab').forEach(x=>x.classList.remove('active')); btn.classList.add('active'); }
+function swAdmin(id, btn) {
+  const isAdminUser = currentUser && (isProtectedAdmin(currentUser.tg_id) || currentUser.role === 'admin');
+  if (id === 'news' && !isAdminUser) return;
+
+  document.querySelectorAll('.a-pan').forEach(x => x.classList.remove('active'));
+  document.getElementById('ap-' + id).classList.add('active');
+  document.querySelectorAll('.a-tab').forEach(x => x.classList.remove('active'));
+  btn.classList.add('active');
+}
+
 async function delRow(tbl, id, cb) { if (canManage() && confirm('Удалить?')) { await sb.from(tbl).delete().eq('id', id); cb(); } }
 function esc(s) { return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function escAttr(s) { return String(s||'').replace(/['"\\]/g, ''); }function toggleSuggestBox() {
@@ -1168,7 +1220,8 @@ async function approveGradeReq(id) {
     student_name: req.student_name,
     subject: req.subject,
     grade: req.grade,
-    comment: req.comment
+    comment: req.comment,
+    group_name: req.group_name || currentGroup
   }]);
   if (error) return alert('Ошибка при сохранении оценки: ' + error.message);
 
@@ -1176,6 +1229,7 @@ async function approveGradeReq(id) {
   await Promise.all([loadGrades(), loadGradeRequests()]);
   renderProfile();
 }
+
 
 async function rejectGradeReq(id) {
   if (!canManage()) return;
@@ -1282,6 +1336,7 @@ function initAllGlassSelects() {
   document.querySelectorAll('select').forEach(enhanceSelect);
 }
 async function switchGroup(newGroup) {
+  if (!canSwitchGroups()) return;
   if (!GROUPS_ORDER.includes(newGroup)) return;
   currentGroup = newGroup;
   localStorage.setItem('ngok_active_group', currentGroup);
@@ -1299,92 +1354,6 @@ async function switchGroup(newGroup) {
   renderProfile();
 }
 
-document.getElementById('group-switcher').value = currentGroup;
-document.getElementById('hd-sub').textContent = currentGroup;
-let _autoSyncTimer = null;
-
-(function () {
-  const SYNC_INTERVAL = 45;
-  let secondsLeft = SYNC_INTERVAL;
-  let timerId = null;
-
-  function renderTimer() {
-    let el = document.getElementById('ngok-sync-timer');
-    if (!el) {
-      const btn = document.querySelector('button[onclick*="loadSchedule"]');
-      if (!btn || !btn.parentNode) return;
-      el = document.createElement('span');
-      el.id = 'ngok-sync-timer';
-      el.style.cssText = 'font-size:11px;color:var(--sub,#94a3b8);margin-left:6px;min-width:26px;text-align:center;font-variant-numeric:tabular-nums;user-select:none;';
-      btn.parentNode.insertBefore(el, btn.nextSibling);
-      btn.addEventListener('click', () => {
-        secondsLeft = SYNC_INTERVAL;
-        renderTimer();
-      });
-    }
-    el.textContent = secondsLeft + 'сек.';
-  }
-
-  async function runSync() {
-    if (document.hidden) return;
-    try {
-      await Promise.allSettled([
-        typeof loadSchedule === 'function' ? loadSchedule(true) : null,
-        typeof loadGrades === 'function' ? loadGrades() : null,
-        typeof loadAttendance === 'function' ? loadAttendance() : null,
-        typeof loadTasks === 'function' ? loadTasks() : null,
-        typeof loadNews === 'function' ? loadNews() : null,
-        typeof renderGradeRequests === 'function' ? renderGradeRequests() : null,
-      ]);
-    } catch (_) {}
-  }
-
-  function start() {
-    if (timerId) clearInterval(timerId);
-    secondsLeft = SYNC_INTERVAL;
-    renderTimer();
-
-    timerId = setInterval(async () => {
-      if (document.hidden) return;
-      secondsLeft--;
-      if (secondsLeft <= 0) {
-        secondsLeft = SYNC_INTERVAL;
-        renderTimer();
-        await runSync();
-      } else {
-        renderTimer();
-      }
-    }, 1000);
-  }
-
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) {
-      secondsLeft = SYNC_INTERVAL;
-      renderTimer();
-      runSync();
-    }
-  });
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', start);
-  } else {
-    start();
-  }
-})();
-(function hideDuplicateGroupBadge() {
-  function cleanHeader() {
-    const sw = document.getElementById('group-switcher');
-    if (!sw) return;
-    const swVisible = window.getComputedStyle(sw).display !== 'none';
-    const badge = document.getElementById('group-badge') || sw.previousElementSibling;
-    if (badge && swVisible) {
-      badge.style.setProperty('display', 'none', 'important');
-    }
-  }
-  cleanHeader();
-  setTimeout(cleanHeader, 300);
-  setTimeout(cleanHeader, 1000);
-})();
 
 initApp();
 </script>
