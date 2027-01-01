@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Журнал НГОК</title>
+<title>НГОК • ПД-925/4</title>
 <script>
 [
   'aHR0cHM6Ly90ZWxlZ3JhbS5vcmcvanMvdGVsZWdyYW0td2ViLWFwcC5qcw==',
@@ -255,10 +255,6 @@ textarea { min-height: 70px; resize: vertical; }
 nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(17, 24, 39, 0.96); border-top: 1px solid var(--bdr); display: flex; align-items: flex-end; padding: 7px 6px 10px; z-index: 30; }
 nav button { background: none; border: none; color: var(--sub); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: 700; cursor: pointer; flex: 1; }
 nav button.active { color: var(--red); }
-nav button.mid-btn { position: relative; top: -10px; }
-nav button.mid-btn .mid-ico { width: 44px; height: 44px; border-radius: 14px; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35); }
-nav button.mid-btn.active .mid-ico { background: var(--red); box-shadow: 0 4px 12px rgba(244, 63, 94, 0.35); }
-
 .empty { background: var(--surface); border: 1px dashed var(--bdr); border-radius: 14px; padding: 24px 14px; text-align: center; color: var(--sub); font-size: 13px; }
 .modal-bg { position: fixed; inset: 0; background: rgba(5, 8, 15, 0.85); z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px; }
 .modal-bg.open { display: flex; }
@@ -386,7 +382,6 @@ nav button.mid-btn.active .mid-ico { background: var(--red); box-shadow: 0 4px 1
           <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:800;margin-top:3px;" id="prof-name">—</div>
           <div style="font-size:11px;color:var(--sub);margin-top:4px;" id="prof-meta">Telegram ID: —</div>
         </div>
-        <span class="role-tag" id="prof-role-tag">Студент</span>
       </div>
       <div id="prof-stud-picker-wrap" style="display:none;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.12);">
         <div style="font-size:11px;color:var(--sub);margin-bottom:5px;">Просмотр статистики студента:</div>
@@ -525,9 +520,9 @@ nav button.mid-btn.active .mid-ico { background: var(--red); box-shadow: 0 4px 1
 <nav id="b-nav">
   <button class="active" onclick="swTab('schedule','ПАРЫ',this)"><i data-lucide="calendar-days" style="width:18px;height:18px;"></i><span>Расписание</span></button>
   <button onclick="swTab('grades','Оценки',this)"><i data-lucide="graduation-cap" style="width:18px;height:18px;"></i><span>Оценки</span></button>
-  <button class="mid-btn" onclick="swTab('profile','Профиль',this)"><div class="mid-ico"><i data-lucide="user-circle" style="width:22px;height:22px;"></i></div><span>Я</span></button>
+  <button onclick="swTab('profile','Профиль',this)"><i data-lucide="user-circle" style="width:18px;height:18px;"></i><span>Профиль</span></button>
   <button onclick="swTab('tasks','Задания',this)"><i data-lucide="clipboard-list" style="width:18px;height:18px;"></i><span>Задания</span></button>
-  <button id="nav-adm" style="display:none;" onclick="swTab('admin','Админ',this)"><i data-lucide="shield-check" style="width:18px;height:18px;"></i><span>Инструменты</span></button>
+  <button id="nav-adm" style="display:none;" onclick="swTab('admin','Управление',this)"><i data-lucide="shield-check" style="width:18px;height:18px;"></i><span>Инструменты</span></button>
 </nav>
 <script>
 const P_URL = 'https:' + '//';
@@ -581,7 +576,7 @@ const SUBJECTS = [
 
 const PAIR_TIMES = {'1':'08.30-10.00','2':'10.00-11.30','3':'11.50-13.20','4':'13.30-15.00','5':'15.20-16.50','6':'17.00-18.30','7':'18.40-20.10'};
 const WEEK_DAYS = {'1':'Понедельник','2':'Вторник','3':'Среда','4':'Четверг','5':'Пятница','6':'Суббота','7':'Воскресенье'};
-const ROLE_NAMES = { starosta:'Староста', deputy:'Зам. старосты', curator:'Куратор', admin:'Администратор', student:'Студент' };
+const ROLE_NAMES = { starosta:'Я - Староста', deputy:'Я - Зам. старосты', curator:'Я - Куратор', admin:'Я - Администратор', student:'Я - Студент' };
 
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
@@ -765,8 +760,6 @@ function renderProfile() {
 
   document.getElementById('prof-name').textContent = targetName;
   document.getElementById('prof-meta').textContent = `ID: ${currentUser.tg_id} • Группа ${currentGroup}`;
-  document.getElementById('prof-role-tag').textContent = ROLE_NAMES[currentUser.role] || 'Студент';
-
   const stGrades = allGrades.filter(g => g.student_name === targetName);
   const avg = calcNumericAvg(stGrades);
   document.getElementById('st-avg').textContent = avg !== null ? avg : '—';
@@ -931,23 +924,82 @@ async function removeStudentFromRoster(id) {
 }
 function copyRoster() { navigator.clipboard.writeText(rosterList.map((s,i)=>`${i+1}. ${s}`).join('\n')); alert('Скопировано'); }
 
+const ROLE_LEVELS = { student: 1, deputy: 2, starosta: 3, curator: 4, admin: 5 };
+
 async function loadUsersList() {
   const { data } = await sb.from('group_users').select('*').order('student_name', { ascending: true });
   allUsers = data || [];
-  const filteredUsers = allUsers.filter(u => isProtectedAdmin(u.tg_id) || ['admin', 'curator'].includes(u.role) || (u.group_name || 'ПД-925/4') === currentGroup);
-  document.getElementById('users-roles-list').innerHTML = filteredUsers.map(u => `
-    <div class="r-item">
-      <div style="min-width:0;flex:1;"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;">${esc(u.student_name)}</div><div style="font-size:11px;color:var(--sub);">ID: ${u.tg_id} • ${esc(u.group_name || 'ПД-925/4')}</div></div>
-      ${isProtectedAdmin(u.tg_id) ? `<span class="lock-badge">Администратор</span>` : `
-        <select style="width:120px;padding:5px;font-size:11px;" onchange="changeUserRole(${u.tg_id}, this.value)".eq('tg_id',${u.tg_id})">
-          <option value="student" ${u.role==='student'?'selected':''}>Студент</option><option value="deputy" ${u.role==='deputy'?'selected':''}>Зам. старосты</option><option value="starosta" ${u.role==='starosta'?'selected':''}>Староста</option><option value="curator" ${u.role==='curator'?'selected':''}>Куратор</option><option value="admin" ${u.role==='admin'?'selected':''}>Админ</option>
+
+  const isRoot = currentUser && isProtectedAdmin(currentUser.tg_id);
+  const myLvl = isRoot ? 99 : (ROLE_LEVELS[currentUser?.role] || 0);
+
+  const filteredUsers = allUsers.filter(u =>
+    isProtectedAdmin(u.tg_id) ||
+    ['admin', 'curator'].includes(u.role) ||
+    (u.group_name || 'ПД-925/4') === currentGroup
+  );
+
+  document.getElementById('users-roles-list').innerHTML = filteredUsers.map(u => {
+    const isTargetRoot = isProtectedAdmin(u.tg_id);
+    const isSelf = currentUser && Number(u.tg_id) === Number(currentUser.tg_id);
+    const targetLvl = ROLE_LEVELS[u.role] || 1;
+    const canEditTarget = !isTargetRoot && !isSelf && (isRoot || myLvl > targetLvl);
+
+    const availableRoles = Object.entries(ROLE_NAMES).filter(([roleKey]) =>
+      isRoot || (ROLE_LEVELS[roleKey] || 0) < myLvl
+    );
+
+    let actionHtml = '';
+    if (isTargetRoot) {
+      actionHtml = `<span class="lock-badge">Администратор</span>`;
+    } else if (isSelf) {
+      actionHtml = `<span class="lock-badge">Вы (${ROLE_NAMES[u.role] || 'Студент'})</span>`;
+    } else if (!canEditTarget) {
+      actionHtml = `<span class="role-tag">${ROLE_NAMES[u.role] || 'Студент'}</span>`;
+    } else {
+      actionHtml = `
+        <select style="width:120px;padding:5px;font-size:11px;" onchange="changeUserRole(${u.tg_id}, this.value)">
+          ${availableRoles.map(([val, label]) => `<option value="${val}" ${u.role === val ? 'selected' : ''}>${label}</option>`).join('')}
         </select>
-        <button class="btn-ic del" onclick="if(confirm('Отвязать?'))sb.from('group_users').delete().eq('tg_id',${u.tg_id}).then(loadUsersList)"><i data-lucide="user-x" style="width:15px;height:15px;"></i></button>`}
-    </div>`).join('');
+        <button class="btn-ic del" onclick="if(confirm('Отвязать?'))sb.from('group_users').delete().eq('tg_id',${u.tg_id}).then(loadUsersList)"><i data-lucide="user-x" style="width:15px;height:15px;"></i></button>
+      `;
+    }
+
+    return `
+      <div class="r-item">
+        <div style="min-width:0;flex:1;">
+          <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;">${esc(u.student_name)}</div>
+          <div style="font-size:11px;color:var(--sub);">ID: ${u.tg_id} • ${esc(u.group_name || 'ПД-925/4')}</div>
+        </div>
+        ${actionHtml}
+      </div>`;
+  }).join('');
+
+  initAllGlassSelects();
   lucide.createIcons();
 }
 
 async function changeUserRole(tgId, newRole) {
+  if (!currentUser) return;
+  const isRoot = isProtectedAdmin(currentUser.tg_id);
+
+  if (Number(tgId) === Number(currentUser.tg_id)) {
+    alert('Нельзя изменить собственную должность');
+    return await loadUsersList();
+  }
+
+  if (!isRoot) {
+    const myLvl = ROLE_LEVELS[currentUser.role] || 0;
+    const newLvl = ROLE_LEVELS[newRole] || 0;
+    const targetUser = allUsers.find(u => Number(u.tg_id) === Number(tgId));
+    const currentTargetLvl = ROLE_LEVELS[targetUser?.role] || 0;
+
+    if (newLvl >= myLvl || currentTargetLvl >= myLvl) {
+      alert('Недостаточно прав для назначения или изменения этой должности');
+      return await loadUsersList();
+    }
+  }
+
   const { error } = await sb.from('group_users').update({ role: newRole }).eq('tg_id', tgId);
   if (error) {
     alert('Ошибка сохранения роли: ' + error.message);
@@ -1082,7 +1134,17 @@ function fillSelect(id, arr, keep) {
   arr.forEach(v => { const o=document.createElement('option'); o.value=v; o.textContent=v; s.appendChild(o); });
 }
 
-function swTab(id, title, btn) { document.querySelectorAll('.sec').forEach(x=>x.classList.remove('active')); document.getElementById('sec-'+id).classList.add('active'); document.querySelectorAll('#b-nav button').forEach(x=>x.classList.remove('active')); btn.classList.add('active'); document.getElementById('hd-title').textContent = title; if(id==='profile')renderProfile(); lucide.createIcons(); }
+function swTab(id, title, btn) {
+  document.querySelectorAll('.sec').forEach(x => x.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  document.querySelectorAll('#b-nav button').forEach(x => x.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('hd-title').textContent = title;
+  if (id === 'profile') renderProfile();
+  runAutoSync(true);
+  lucide.createIcons();
+}
+
 function swAdmin(id, btn) { document.querySelectorAll('.a-pan').forEach(x=>x.classList.remove('active')); document.getElementById('ap-'+id).classList.add('active'); document.querySelectorAll('.a-tab').forEach(x=>x.classList.remove('active')); btn.classList.add('active'); }
 async function delRow(tbl, id, cb) { if (canManage() && confirm('Удалить?')) { await sb.from(tbl).delete().eq('id', id); cb(); } }
 function esc(s) { return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
@@ -1121,7 +1183,7 @@ async function submitGradeRequest() {
   document.getElementById('sug-comm').value = '';
   document.getElementById('suggest-grade-box').style.display = 'none';
   await loadGradeRequests();
-  alert('Оценка отправлена на проверку администратору!');
+  alert('Оценка отправлена на проверку администраторам!');
 }
 function renderGradeRequests() {
   // 1. Отображаем студенту его активные/отклонённые заявки во вкладке "Оценки"
@@ -1320,8 +1382,9 @@ async function switchGroup(newGroup) {
 
 document.getElementById('group-switcher').value = currentGroup;
 document.getElementById('hd-sub').textContent = currentGroup;
-let autoSyncTimer = null;
-const SYNC_INTERVAL_MS = 60000; // Обновление каждую минуту (60 сек)
+window._autoSyncTimer = window._autoSyncTimer || null;
+let _isSyncing = false;
+const SYNC_INTERVAL_MS = 50000;
 
 function isUserInteracting() {
   const active = document.activeElement;
@@ -1331,9 +1394,11 @@ function isUserInteracting() {
   return isTyping || isDropdownOpen || isModalOpen;
 }
 
-async function runAutoSync() {
-  if (!currentUser || document.hidden || isUserInteracting()) return;
+async function runAutoSync(force = false) {
+  if (!currentUser || _isSyncing) return;
+  if (!force && (document.hidden || isUserInteracting())) return;
 
+  _isSyncing = true;
   try {
     const tasks = [
       loadSchedule(false),
@@ -1352,110 +1417,24 @@ async function runAutoSync() {
     renderProfile();
   } catch (e) {
     console.warn('Ошибка автообновления:', e);
+  } finally {
+    _isSyncing = false;
   }
 }
 
 function startAutoSync() {
-  if (autoSyncTimer) clearInterval(autoSyncTimer);
-  autoSyncTimer = setInterval(runAutoSync, SYNC_INTERVAL_MS);
+  if (window._autoSyncTimer) clearInterval(window._autoSyncTimer);
+  window._autoSyncTimer = setInterval(() => runAutoSync(false), SYNC_INTERVAL_MS);
 }
 
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
-    runAutoSync();
+    runAutoSync(true);
     startAutoSync();
-  } else if (autoSyncTimer) {
-    clearInterval(autoSyncTimer);
+  } else if (window._autoSyncTimer) {
+    clearInterval(window._autoSyncTimer);
   }
 });
-function swAdmin(id, btn) {
-  const isAdminUser = currentUser && (isProtectedAdmin(currentUser.tg_id) || currentUser.role === 'admin');
-  if (id === 'news' && !isAdminUser) return;
-
-  document.querySelectorAll('.a-pan').forEach(x => x.classList.remove('active'));
-  document.getElementById('ap-' + id).classList.add('active');
-  document.querySelectorAll('.a-tab').forEach(x => x.classList.remove('active'));
-  btn.classList.add('active');
-}
-
-async function addGrade() {
-  if (!canManage()) return;
-  const student_name = document.getElementById('g-stud').value;
-  const subject = document.getElementById('g-subj').value;
-  const grade = document.getElementById('g-val').value;
-  const comment = document.getElementById('g-comm').value.trim();
-  const { error } = await sb.from('grades').insert([{ student_name, subject, grade, comment, group_name: currentGroup }]);
-  if (!error) {
-    document.getElementById('g-comm').value = '';
-    await loadGrades();
-    renderProfile();
-    alert('Оценка сохранена');
-  } else {
-    alert(error.message);
-  }
-}
-
-async function addAttendance() {
-  if (!canManage()) return;
-  const student_name = document.getElementById('att-stud').value;
-  const subject = document.getElementById('att-subj').value;
-  const date = document.getElementById('att-date').value;
-  const status = document.getElementById('att-status').value;
-  const { error } = await sb.from('attendance').insert([{ student_name, subject, date, status, group_name: currentGroup }]);
-  if (!error) {
-    await loadAttendance();
-    renderProfile();
-    alert('Отметка сохранена');
-  } else {
-    alert(error.message);
-  }
-}
-
-async function addTask() {
-  if (!canManage()) return;
-  const subject = document.getElementById('t-subj').value;
-  const description = document.getElementById('t-desc').value.trim();
-  const deadline = document.getElementById('t-date').value || null;
-  const is_urgent = document.getElementById('t-urg').checked;
-  if (!description) return alert('Введите задание');
-  await sb.from('tasks').insert([{ subject, description, deadline, is_urgent, group_name: currentGroup }]);
-  document.getElementById('t-desc').value = '';
-  loadTasks();
-  alert('Добавлено');
-}
-
-async function addNews() {
-  const isAdminUser = currentUser && (isProtectedAdmin(currentUser.tg_id) || currentUser.role === 'admin');
-  if (!isAdminUser) return alert('Публиковать объявления может только администратор');
-  const title = document.getElementById('n-title').value.trim();
-  const body = document.getElementById('n-body').value.trim();
-  if (!title || !body) return alert('Заполните поля');
-  const authorRole = ROLE_NAMES[currentUser?.role] || 'Староста';
-  await sb.from('announcements').insert([{ title, body, author_role: authorRole, group_name: currentGroup }]);
-  try {
-    await sb.functions.invoke('broadcast-news', { body: { title, body, authorRole, group_name: currentGroup } });
-  } catch (e) {}
-  document.getElementById('n-title').value = '';
-  document.getElementById('n-body').value = '';
-  loadNews();
-  alert('Опубликовано');
-}
-
-async function addStudentToRoster() {
-  if (!canManage()) return;
-  const inp = document.getElementById('new-stud-name');
-  const name = inp.value.trim();
-  if (!name) return;
-  await sb.from('group_roster').insert([{ full_name: name, group_name: currentGroup }]);
-  inp.value = '';
-  await loadRoster();
-}
-
-function copyRoster() {
-  navigator.clipboard.writeText(rosterList.map((s, i) => (i + 1) + '. ' + s).join('\n'));
-  alert('Скопировано');
-}
-
 
 initApp().then(() => {
   startAutoSync();
