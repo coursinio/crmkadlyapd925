@@ -264,10 +264,18 @@ nav button.mid-btn.active .mid-ico { background: var(--red); box-shadow: 0 4px 1
 .modal-bg.open { display: flex; }
 .modal-box { background: var(--surface); border: 1px solid var(--bdr); border-radius: 16px; padding: 20px; max-width: 390px; width: 100%; }
 
-@media (max-width: 420px) {
-  .l-row { grid-template-columns: 60px 1fr 66px; }
+@media (max-width: 480px) {
+  header { padding: 10px 12px; gap: 6px; }
+  .brand { gap: 7px; min-width: 0; }
+  .brand h1 { font-size: 14px; }
+  .brand p { font-size: 10px; }
+  .chip { padding: 4px 8px; font-size: 10px; }
+  #last-sync-time { font-size: 10px !important; display: inline-block !important; }
+  .l-row { grid-template-columns: 58px 1fr 64px; }
   .l-subj { font-size: 12px; word-break: break-word; }
-  .a-tab { font-size: 8px; }
+  .a-tabs { gap: 2px; padding: 3px; }
+  .a-tab { font-size: 8px; padding: 5px 1px; }
+  #users-roles-list .g-sel-wrap { width: 108px !important; min-width: 108px !important; }
 }
 </style>
 </head><body>
@@ -322,7 +330,6 @@ nav button.mid-btn.active .mid-ico { background: var(--red); box-shadow: 0 4px 1
   </div>
 </header>
 <div class="container">
-
   <div id="sec-schedule" class="sec active">
     <div class="row">
       <select id="f-day" onchange="renderSchedule()"><option value="">Все дни недели</option></select>
@@ -357,8 +364,10 @@ nav button.mid-btn.active .mid-ico { background: var(--red); box-shadow: 0 4px 1
         <div style="margin-bottom:10px;"><input id="sug-comm" placeholder="Комментарий (дата пары, за что оценка)"></div>
         <button class="btn btn-red" onclick="submitGradeRequest()">Отправить на одобрение</button>
       </div>
-      <div id="my-grade-reqs" style="margin-top:10px;"></div>    
-<div id="grade-avg-banner" class="card" style="display:none;background:rgba(59,130,246,0.16);border-color:rgba(96,165,250,0.38);">
+            <div id="my-grade-reqs" style="margin-top:10px;"></div>
+    </div>
+    <div id="grade-avg-banner"
+ class="card" style="display:none;background:rgba(59,130,246,0.16);border-color:rgba(96,165,250,0.38);">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div>
           <div style="font-size:11px;font-weight:700;color:#93C5FD;text-transform:uppercase;">Среднее арифметическое</div>
@@ -413,7 +422,7 @@ nav button.mid-btn.active .mid-ico { background: var(--red); box-shadow: 0 4px 1
       <button class="a-tab active" onclick="swAdmin('grade',this)"><i data-lucide="award" style="width:14px;height:14px;"></i><span>Оценки</span></button>
       <button class="a-tab" onclick="swAdmin('att',this)"><i data-lucide="user-check" style="width:14px;height:14px;"></i><span>Посещамость</span></button>
       <button class="a-tab" onclick="swAdmin('task',this)"><i data-lucide="book-plus" style="width:14px;height:14px;"></i><span>Домашние задания</span></button>
-      <button class="a-tab" id="tab-news" onclick="swAdmin('news',this)"><i data-lucide="megaphone" style="width:14px;height:14px;"></i><span>Объявить</span></button>
+      <button class="a-tab" onclick="swAdmin('news',this)"><i data-lucide="megaphone" style="width:14px;height:14px;"></i><span>Объявить</span></button>
       <button class="a-tab" onclick="swAdmin('roster',this)"><i data-lucide="users" style="width:14px;height:14px;"></i><span>Группа</span></button>
       <button class="a-tab" onclick="swAdmin('roles',this)"><i data-lucide="shield" style="width:14px;height:14px;"></i><span>Права</span></button>
     </div>
@@ -432,9 +441,9 @@ nav button.mid-btn.active .mid-ico { background: var(--red); box-shadow: 0 4px 1
           </select>
         </div>
         <div style="margin-bottom:10px;"><input id="g-comm" placeholder="Комментарий"></div>
-        <button class="btn btn-red" onclick="addGrade()">Сохранить оценку</button>
+                <button class="btn btn-red" onclick="addGrade()">Сохранить оценку</button>
       </div>
-    </div>
+
       <div class="card" style="border-color:rgba(251,191,36,0.35);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <h3 style="font-size:14px;">Заявки студентов на одобрение</h3>
@@ -442,6 +451,7 @@ nav button.mid-btn.active .mid-ico { background: var(--red); box-shadow: 0 4px 1
         </div>
         <div id="admin-grade-reqs"><div style="font-size:12px;color:var(--sub);">Новых заявок нет</div></div>
       </div>
+    </div>
 
     <div id="ap-att" class="a-pan">
       <div class="card">
@@ -453,7 +463,7 @@ nav button.mid-btn.active .mid-ico { background: var(--red); box-shadow: 0 4px 1
           <select id="att-status">
             <option value="Присутствовал">Был</option>
             <option value="Уважительная">Н/У</option>
-            <option value="Неуважительная">Н)</option>
+            <option value="Неуважительная">Н</option>
           </select>
         </div>
         <button class="btn btn-red" onclick="addAttendance()">Сохранить отметку</button>
@@ -511,10 +521,6 @@ nav button.mid-btn.active .mid-ico { background: var(--red); box-shadow: 0 4px 1
     </div>
   </div>
 </div>  
-
-
-
-    </div>
 
 <!-- НИЖНЯЯ НАВИГАЦИЯ: ПРОФИЛЬ ПО СЕРЕДИНЕ -->
 <nav id="b-nav">
@@ -592,7 +598,6 @@ function canManage() { return currentUser && ['starosta', 'deputy', 'curator', '
 function syncGroupHeaderUI() {
   const badge = document.getElementById('group-badge');
   const sw = document.getElementById('group-switcher');
-  const swWrap = sw ? sw.closest('.g-sel-wrap') : null;
   const sub = document.getElementById('hd-sub');
   const shortName = currentGroup.replace('/', '.');
 
@@ -601,41 +606,13 @@ function syncGroupHeaderUI() {
 
   if (canSwitchGroups()) {
     if (badge) badge.style.setProperty('display', 'none', 'important');
-    if (swWrap) swWrap.style.setProperty('display', 'inline-block', 'important');
-    if (sw) {
-      sw.style.setProperty('display', 'inline-block', 'important');
-      sw.value = currentGroup;
-    }
+    if (sw) sw.style.setProperty('display', 'inline-block', 'important');
+    if (sw) sw.value = currentGroup;
   } else {
-    if (swWrap) swWrap.style.setProperty('display', 'none', 'important');
     if (sw) sw.style.setProperty('display', 'none', 'important');
     if (badge) badge.style.setProperty('display', 'inline-block', 'important');
   }
 }
-function syncGroupHeaderUI() {
-  const badge = document.getElementById('group-badge');
-  const sw = document.getElementById('group-switcher');
-  const swWrap = sw ? sw.closest('.g-sel-wrap') : null;
-  const sub = document.getElementById('hd-sub');
-  const shortName = currentGroup.replace('/', '.');
-
-  if (sub) sub.textContent = currentGroup;
-  if (badge) badge.textContent = shortName;
-
-  if (canSwitchGroups()) {
-    if (badge) badge.style.setProperty('display', 'none', 'important');
-    if (swWrap) swWrap.style.setProperty('display', 'inline-block', 'important');
-    if (sw) {
-      sw.style.setProperty('display', 'inline-block', 'important');
-      sw.value = currentGroup;
-    }
-  } else {
-    if (swWrap) swWrap.style.setProperty('display', 'none', 'important');
-    if (sw) sw.style.setProperty('display', 'none', 'important');
-    if (badge) badge.style.setProperty('display', 'inline-block', 'important');
-  }
-}
-
 
 function unlockLaptopDevice() {
   if (document.getElementById('laptop-pin-input').value.trim() !== CONFIG.LAPTOP_WHITELIST_PIN) return alert('Неверный PIN');
@@ -740,64 +717,32 @@ async function registerUser() {
 
 function applyUserSession(user) {
   currentUser = user;
-
-  // Жёстко закрепляем группу за студентом и младшим активом (переключать группы могут только админ и куратор)
   if (!canSwitchGroups() && user.group_name && GROUPS_ORDER.includes(user.group_name)) {
     currentGroup = user.group_name;
     localStorage.setItem('ngok_active_group', currentGroup);
   }
   syncGroupHeaderUI();
-
   document.getElementById('role-lbl').textContent = ROLE_NAMES[user.role] || 'Студент';
-
-  const studFilter = document.getElementById('f-g-stud');
-
   if (canManage()) {
-    // Доступ для: Зам. старосты, Староста, Куратор, Админ
     document.getElementById('role-chip').classList.add('staff');
     document.getElementById('nav-adm').style.display = 'flex';
     document.getElementById('prof-stud-picker-wrap').style.display = 'block';
-    if (studFilter) studFilter.style.display = 'block';
-
     updateWhitelistUI();
     loadUsersList();
-
-    const saved = localStorage.getItem('ngok_selected_student');
-    if (saved && [...studFilter.options].some(o => o.value === saved)) {
-      studFilter.value = saved;
-    }
-    if (saved && [...document.getElementById('prof-stud-select').options].some(o => o.value === saved)) {
-      document.getElementById('prof-stud-select').value = saved;
-    }
-    const isAdminUser = isProtectedAdmin(user.tg_id) || user.role === 'admin';
-    const newsTab = document.getElementById('tab-news');
-    const tabsGrid = document.querySelector('.a-tabs');
-    if (newsTab) newsTab.style.display = isAdminUser ? 'flex' : 'none';
-    if (tabsGrid) tabsGrid.style.gridTemplateColumns = isAdminUser ? 'repeat(6, 1fr)' : 'repeat(5, 1fr)';
-
-  } else {
-    // Строгий режим для обычного студента: только его ФИО и его группа
-    document.getElementById('nav-adm').style.display = 'none';
-    document.getElementById('prof-stud-picker-wrap').style.display = 'none';
-    localStorage.setItem('ngok_selected_student', user.student_name);
-
-    if (studFilter) {
-      studFilter.innerHTML = `<option value="${escAttr(user.student_name)}">${esc(user.student_name)}</option>`;
-      studFilter.value = user.student_name;
-      // Скрываем сам выпадающий список студентов, чтобы не было лишнего элемента
-      const glassWrap = studFilter.closest('.g-sel-wrap');
-      if (glassWrap) glassWrap.style.display = 'none';
-      else studFilter.style.display = 'none';
-    }
   }
-
-  renderGrades();
-  renderProfile();
+  const saved = localStorage.getItem('ngok_selected_student');
+  const target = saved !== null ? saved : (user.role === 'student' ? user.student_name : '');
+  if ([...document.getElementById('f-g-stud').options].some(o => o.value === target)) {
+    document.getElementById('f-g-stud').value = target;
+  }
+  if (target && [...document.getElementById('prof-stud-select').options].some(o => o.value === target)) {
+    document.getElementById('prof-stud-select').value = target;
+  }
+  renderGrades(); renderProfile();
   const sugLbl = document.getElementById('sug-stud-label');
   if (sugLbl) sugLbl.textContent = user.student_name;
   renderGradeRequests();
 }
-
 
 function onStudentFilterChange() {
   const val = document.getElementById('f-g-stud').value;
@@ -820,7 +765,7 @@ function renderProfile() {
     : currentUser.student_name;
 
   document.getElementById('prof-name').textContent = targetName;
-  document.getElementById('prof-meta').textContent = `ID: ${currentUser.tg_id} • Группа ПД-925/4`;
+  document.getElementById('prof-meta').textContent = `ID: ${currentUser.tg_id} • Группа ${currentGroup}`;
   document.getElementById('prof-role-tag').textContent = ROLE_NAMES[currentUser.role] || 'Студент';
 
   const stGrades = allGrades.filter(g => g.student_name === targetName);
@@ -871,22 +816,13 @@ function renderProfile() {
   lucide.createIcons();
 }
 async function loadGrades() {
-  let query = sb.from('grades').select('*').eq('group_name', currentGroup).order('created_at', { ascending: false });
-  if (currentUser && !canManage()) query = query.eq('student_name', currentUser.student_name);
-  const { data } = await query;
+  const { data } = await sb.from('grades').select('*').eq('group_name', currentGroup).order('created_at', { ascending: false });
   allGrades = data || [];
   renderGrades();
 }
 
-async function loadAttendance() {
-  let query = sb.from('attendance').select('*').eq('group_name', currentGroup).order('date', { ascending: false });
-  if (currentUser && !canManage()) query = query.eq('student_name', currentUser.student_name);
-  const { data } = await query;
-  allAttendance = data || [];
-}
-
 function renderGrades() {
-  const st = (currentUser && !canManage()) ? currentUser.student_name : document.getElementById('f-g-stud').value;
+  const st = document.getElementById('f-g-stud').value;
   const sbj = document.getElementById('f-g-subj').value;
   const list = document.getElementById('g-list');
   const flt = allGrades.filter(g => (!st || g.student_name === st) && (!sbj || g.subject === sbj));
@@ -926,6 +862,11 @@ async function addGrade() {
   const { error } = await sb.from('grades').insert([{ student_name, subject, grade, comment, group_name: currentGroup }]);
   if (!error) { document.getElementById('g-comm').value = ''; await loadGrades(); renderProfile(); alert('Оценка сохранена'); }
   else alert(error.message);
+}
+
+async function loadAttendance() {
+  const { data } = await sb.from('attendance').select('*').eq('group_name', currentGroup).order('date', { ascending: false });
+  allAttendance = data || [];
 }
 
 async function addAttendance() {
@@ -991,74 +932,29 @@ async function removeStudentFromRoster(id) {
 }
 function copyRoster() { navigator.clipboard.writeText(rosterList.map((s,i)=>`${i+1}. ${s}`).join('\n')); alert('Скопировано'); }
 
-function isFullAdmin() {
-  return currentUser && (isProtectedAdmin(currentUser.tg_id) || currentUser.role === 'admin');
-}
-
 async function loadUsersList() {
-  if (!canManage()) return;
   const { data } = await sb.from('group_users').select('*').order('student_name', { ascending: true });
   allUsers = data || [];
   const filteredUsers = allUsers.filter(u => isProtectedAdmin(u.tg_id) || ['admin', 'curator'].includes(u.role) || (u.group_name || 'ПД-925/4') === currentGroup);
-
-  document.getElementById('users-roles-list').innerHTML = filteredUsers.map(u => {
-    const isSelf = currentUser && Number(u.tg_id) === Number(currentUser.tg_id);
-    const isTargetHighRole = isProtectedAdmin(u.tg_id) || ['admin', 'curator'].includes(u.role);
-    const canEditThisUser = !isProtectedAdmin(u.tg_id) && !isSelf && (isFullAdmin() || !isTargetHighRole);
-
-    if (!canEditThisUser) {
-      return '<div class="r-item">' +
-        '<div style="min-width:0;flex:1;">' +
-          '<div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;">' + esc(u.student_name) + '</div>' +
-          '<div style="font-size:11px;color:var(--sub);">ID: ' + u.tg_id + ' • ' + esc(u.group_name || 'ПД-925/4') + '</div>' +
-        '</div>' +
-        '<span class="lock-badge">' + esc(ROLE_NAMES[u.role] || 'Студент') + '</span>' +
-      '</div>';
-    }
-
-    let roleOptions = '<option value="student"' + (u.role === 'student' ? ' selected' : '') + '>Студент</option>' +
-      '<option value="deputy"' + (u.role === 'deputy' ? ' selected' : '') + '>Зам. старосты</option>' +
-      '<option value="starosta"' + (u.role === 'starosta' ? ' selected' : '') + '>Староста</option>';
-
-    if (isFullAdmin()) {
-      roleOptions += '<option value="curator"' + (u.role === 'curator' ? ' selected' : '') + '>Куратор</option>' +
-        '<option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>Админ</option>';
-    }
-
-    return '<div class="r-item">' +
-      '<div style="min-width:0;flex:1;">' +
-        '<div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;">' + esc(u.student_name) + '</div>' +
-        '<div style="font-size:11px;color:var(--sub);">ID: ' + u.tg_id + ' • ' + esc(u.group_name || 'ПД-925/4') + '</div>' +
-      '</div>' +
-      '<select style="width:120px;padding:5px;font-size:11px;" onchange="changeUserRole(' + u.tg_id + ', this.value)">' +
-        roleOptions +
-      '</select>' +
-      '<button class="btn-ic del" onclick="if(confirm(\'Отвязать?\'))sb.from(\'group_users\').delete().eq(\'tg_id\',' + u.tg_id + ').then(loadUsersList)"><i data-lucide="user-x" style="width:15px;height:15px;"></i></button>' +
-    '</div>';
-  }).join('');
-
+  document.getElementById('users-roles-list').innerHTML = filteredUsers.map(u => `
+    <div class="r-item">
+      <div style="min-width:0;flex:1;"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;">${esc(u.student_name)}</div><div style="font-size:11px;color:var(--sub);">ID: ${u.tg_id} • ${esc(u.group_name || 'ПД-925/4')}</div></div>
+      ${isProtectedAdmin(u.tg_id) ? `<span class="lock-badge">Администратор</span>` : `
+        <select style="width:120px;padding:5px;font-size:11px;" onchange="changeUserRole(${u.tg_id}, this.value)".eq('tg_id',${u.tg_id})">
+          <option value="student" ${u.role==='student'?'selected':''}>Студент</option><option value="deputy" ${u.role==='deputy'?'selected':''}>Зам. старосты</option><option value="starosta" ${u.role==='starosta'?'selected':''}>Староста</option><option value="curator" ${u.role==='curator'?'selected':''}>Куратор</option><option value="admin" ${u.role==='admin'?'selected':''}>Админ</option>
+        </select>
+        <button class="btn-ic del" onclick="if(confirm('Отвязать?'))sb.from('group_users').delete().eq('tg_id',${u.tg_id}).then(loadUsersList)"><i data-lucide="user-x" style="width:15px;height:15px;"></i></button>`}
+    </div>`).join('');
   lucide.createIcons();
-  initAllGlassSelects();
 }
 
 async function changeUserRole(tgId, newRole) {
-  if (!canManage()) return;
-  if (currentUser && Number(tgId) === Number(currentUser.tg_id)) {
-    alert('Нельзя менять роль самому себе');
-    return loadUsersList();
-  }
-  if (!isFullAdmin() && ['admin', 'curator'].includes(newRole)) {
-    alert('Назначать куратора или администратора может только администратор');
-    return loadUsersList();
-  }
-
   const { error } = await sb.from('group_users').update({ role: newRole }).eq('tg_id', tgId);
   if (error) {
     alert('Ошибка сохранения роли: ' + error.message);
   }
   await loadUsersList();
 }
-
 
 async function loadTasks() { const { data } = await sb.from('tasks').select('*').eq('group_name', currentGroup).order('deadline', { ascending: true }); allTasks = data || []; renderTasks(); }
 function renderTasks() {
@@ -1095,9 +991,6 @@ function renderNews() {
 }
 
 async function addNews() {
-  const isAdminUser = currentUser && (isProtectedAdmin(currentUser.tg_id) || currentUser.role === 'admin');
-  if (!isAdminUser) return alert('Публиковать объявления может только администратор');
-
   const title = document.getElementById('n-title').value.trim(), body = document.getElementById('n-body').value.trim();
   if (!title || !body) return alert('Заполните поля');
   const authorRole = ROLE_NAMES[currentUser?.role] || 'Староста';
@@ -1114,8 +1007,6 @@ function fmtDay(raw) {
 }
 
 async function loadSchedule(manual) {
-  async function loadSchedule(manual) {
-  if (manual) scheduleData = [];
   const cacheKey = 'ngok_sch_' + currentGroup;
   const cached = localStorage.getItem(cacheKey);
   if (cached && !manual) {
@@ -1169,12 +1060,14 @@ function renderSchedule() {
   const flt = f ? scheduleData.filter(x=>x.day===f) : scheduleData;
   if (!flt.length) { box.innerHTML = '<div class="empty">Пар нет</div>'; return; }
   const grp = {}; flt.forEach(x => (grp[x.day] = grp[x.day]||[]).push(x));
+  Object.values(grp).forEach(list => list.sort((a, b) => (parseInt(a.num, 10) || 99) - (parseInt(b.num, 10) || 99)));
   box.innerHTML = Object.entries(grp).map(([day, list]) => `
     <div class="day-box"><div class="day-hd"><span>${esc(day)}</span><span>${list.length} ${list.length % 10 === 1 && list.length % 100 !== 11 ? 'пара' : [2, 3, 4].includes(list.length % 10) && ![12, 13, 14].includes(list.length % 100) ? 'пары' : 'пар'}</span></div>
     ${list.map(l => `<div class="l-row"><div class="l-time"><div class="l-num">${esc(l.num)}</div><div class="l-hr">${esc(l.time)}</div></div>
     <div class="l-info"><div class="l-subj">${esc(l.subj)}</div><div class="l-teach">${esc(l.teach)}</div></div>
     <div class="l-room">${l.link?`<a href="${esc(l.link)}" target="_blank" class="onl-btn">Войти</a>`:''}<span style="font-size:11px;font-weight:700;">${esc(l.room||'—')}</span></div></div>`).join('')}</div>`).join('');
 }
+
 function parseCSV(s) {
   const a=[]; let q=false;
   for(let r=0,c=0,i=0;i<s.length;i++){
@@ -1185,41 +1078,19 @@ function parseCSV(s) {
 }
 function fillSelect(id, arr, keep) {
   const s = document.getElementById(id);
-  if (!s) return;
   if (!keep) s.innerHTML = '';
-  arr.forEach(v => {
-    const o = document.createElement('option');
-    o.value = v;
-    o.textContent = v;
-    s.appendChild(o);
-  });
+  else { const first = s.options[0]; s.innerHTML = ''; if (first) s.appendChild(first); }
+  arr.forEach(v => { const o=document.createElement('option'); o.value=v; o.textContent=v; s.appendChild(o); });
 }
 
-function swTab(id, title, btn) {
-  document.querySelectorAll('.sec').forEach(x => x.classList.remove('active'));
-  document.getElementById('sec-' + id).classList.add('active');
-  document.querySelectorAll('#b-nav button').forEach(x => x.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById('hd-title').textContent = title;
-  if (id === 'profile') renderProfile();
-  lucide.createIcons();
+function swTab(id, title, btn) { document.querySelectorAll('.sec').forEach(x=>x.classList.remove('active')); document.getElementById('sec-'+id).classList.add('active'); document.querySelectorAll('#b-nav button').forEach(x=>x.classList.remove('active')); btn.classList.add('active'); document.getElementById('hd-title').textContent = title; if(id==='profile')renderProfile(); lucide.createIcons(); }
+function swAdmin(id, btn) { document.querySelectorAll('.a-pan').forEach(x=>x.classList.remove('active')); document.getElementById('ap-'+id).classList.add('active'); document.querySelectorAll('.a-tab').forEach(x=>x.classList.remove('active')); btn.classList.add('active'); }
+async function delRow(tbl, id, cb) { if (canManage() && confirm('Удалить?')) { await sb.from(tbl).delete().eq('id', id); cb(); } }
+function esc(s) { return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function escAttr(s) { return String(s||'').replace(/['"\\]/g, ''); }function toggleSuggestBox() {
+  const b = document.getElementById('suggest-grade-box');
+  b.style.display = b.style.display === 'none' ? 'block' : 'none';
 }
-
-async function delRow(tbl, id, cb) {
-  if (canManage() && confirm('Удалить?')) {
-    await sb.from(tbl).delete().eq('id', id);
-    cb();
-  }
-}
-
-function esc(s) {
-  return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-}
-
-function escAttr(s) {
-  return String(s || '').replace(/['"\\]/g, '');
-}
-
 
 async function loadGradeRequests() {
   const { data } = await sb.from('grade_requests').select('*').eq('group_name', currentGroup).order('created_at', { ascending: false });
@@ -1339,8 +1210,8 @@ async function delGradeReq(id) {
 /* ==========================================
    СТЕКЛЯННЫЙ ВЫПАДАЮЩИЙ СПИСОК С ПОИСКОМ
    ========================================== */
-  function enhanceSelect(sel) {
-  if (!sel || sel.dataset.glassInit || sel.id === 'group-switcher') return;
+function enhanceSelect(sel) {
+  if (!sel || sel.id === 'group-switcher' || sel.dataset.glassInit) return;
   sel.dataset.glassInit = '1';
   sel.style.display = 'none';
 
@@ -1420,7 +1291,6 @@ async function delGradeReq(id) {
   sel._syncGlass = () => { syncText(); renderOptions(search.value); };
   new MutationObserver(() => sel._syncGlass()).observe(sel, { childList: true });
   syncText();
-
 }
 
 document.addEventListener('click', () => {
@@ -1431,19 +1301,19 @@ document.addEventListener('click', () => {
 function initAllGlassSelects() {
   document.querySelectorAll('select').forEach(enhanceSelect);
 }
-
 async function switchGroup(newGroup) {
-  if (!canSwitchGroups()) return;
   if (!GROUPS_ORDER.includes(newGroup)) return;
   currentGroup = newGroup;
   localStorage.setItem('ngok_active_group', currentGroup);
 
-  syncGroupHeaderUI();
+  const sw = document.getElementById('group-switcher');
+  if (sw && sw.value !== currentGroup) sw.value = currentGroup;
+  document.getElementById('hd-sub').textContent = currentGroup;
+
   scheduleData = [];
   document.getElementById('sch-box').innerHTML = '<div class="empty">Загружаю расписание...</div>';
-
   await loadRoster();
-  await loadSchedule(true);
+  loadSchedule(true);
   await Promise.all([loadGrades(), loadAttendance(), loadTasks(), loadNews(), loadGradeRequests()]);
   if (canManage()) loadUsersList();
   renderProfile();
@@ -1451,16 +1321,8 @@ async function switchGroup(newGroup) {
 
 document.getElementById('group-switcher').value = currentGroup;
 document.getElementById('hd-sub').textContent = currentGroup;
-
 let autoSyncTimer = null;
-const SYNC_INTERVAL_MS = 60000;
-
-function updateSyncTimestamp() {
-  const el = document.getElementById('last-sync-time');
-  if (!el) return;
-  const now = new Date();
-  el.textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-}
+const SYNC_INTERVAL_MS = 60000; // Обновление каждую минуту (60 сек)
 
 function isUserInteracting() {
   const active = document.activeElement;
@@ -1472,6 +1334,7 @@ function isUserInteracting() {
 
 async function runAutoSync() {
   if (!currentUser || document.hidden || isUserInteracting()) return;
+
   try {
     const tasks = [
       loadSchedule(false),
@@ -1481,10 +1344,13 @@ async function runAutoSync() {
       loadNews(),
       loadGradeRequests()
     ];
-    if (canManage()) tasks.push(loadUsersList());
+
+    if (canManage()) {
+      tasks.push(loadUsersList());
+    }
+
     await Promise.allSettled(tasks);
     renderProfile();
-    updateSyncTimestamp();
   } catch (e) {
     console.warn('Ошибка автообновления:', e);
   }
@@ -1503,391 +1369,99 @@ document.addEventListener('visibilitychange', () => {
     clearInterval(autoSyncTimer);
   }
 });
+function swAdmin(id, btn) {
+  const isAdminUser = currentUser && (isProtectedAdmin(currentUser.tg_id) || currentUser.role === 'admin');
+  if (id === 'news' && !isAdminUser) return;
 
-}
-function fillSelect(id, arr, keep) {
-  const s = document.getElementById(id);
-  if (!s) return;
-  if (!keep) s.innerHTML = '';
-  arr.forEach(v => {
-    const o = document.createElement('option');
-    o.value = v;
-    o.textContent = v;
-    s.appendChild(o);
-  });
-}
-
-function swTab(id, title, btn) {
-  document.querySelectorAll('.sec').forEach(x => x.classList.remove('active'));
-  document.getElementById('sec-' + id).classList.add('active');
-  document.querySelectorAll('#b-nav button').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.a-pan').forEach(x => x.classList.remove('active'));
+  document.getElementById('ap-' + id).classList.add('active');
+  document.querySelectorAll('.a-tab').forEach(x => x.classList.remove('active'));
   btn.classList.add('active');
-  document.getElementById('hd-title').textContent = title;
-  if (id === 'profile') renderProfile();
-  lucide.createIcons();
 }
 
-async function delRow(tbl, id, cb) {
-  if (canManage() && confirm('Удалить?')) {
-    await sb.from(tbl).delete().eq('id', id);
-    cb();
-  }
-}
-
-function esc(s) {
-  return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-}
-
-function escAttr(s) {
-  return String(s || '').replace(/['"\\]/g, '');
-}
-function toggleSuggestBox() {
-  const b = document.getElementById('suggest-grade-box');
-  b.style.display = b.style.display === 'none' ? 'block' : 'none';
-}
-
-async function loadGradeRequests() {
-  let query = sb.from('grade_requests').select('*').eq('group_name', currentGroup).order('created_at', { ascending: false });
-  if (currentUser && !canManage()) query = query.eq('student_name', currentUser.student_name);
-  const { data } = await query;
-  allGradeReqs = data || [];
-  renderGradeRequests();
-  initAllGlassSelects();
-}
-
-async function submitGradeRequest() {
-  if (!currentUser) return;
-  const student_name = currentUser.student_name;
-  if (!student_name || student_name === 'Администратор') {
-    return alert('Администратор может выставлять оценки напрямую через Панель управления');
-  }
-  const subject = document.getElementById('sug-subj').value;
-  const grade = document.getElementById('sug-val').value;
-  const comment = document.getElementById('sug-comm').value.trim();
-
-  const { error } = await sb.from('grade_requests').insert([{
-    student_name: student_name,
-    subject: subject,
-    grade: grade,
-    comment: comment,
-    submitted_by: Number(currentUser.tg_id),
-    status: 'pending',
-    group_name: currentGroup
-  }]);
-
-  if (error) return alert('Ошибка: ' + error.message);
-  document.getElementById('sug-comm').value = '';
-  document.getElementById('suggest-grade-box').style.display = 'none';
-  await loadGradeRequests();
-  alert('Оценка отправлена на проверку администратору!');
-}
-
-function renderGradeRequests() {
-  const myBox = document.getElementById('my-grade-reqs');
-  if (myBox && currentUser) {
-    const mine = allGradeReqs.filter(r => r.student_name === currentUser.student_name && r.status !== 'approved');
-    myBox.innerHTML = mine.map(r => {
-      const isPending = r.status === 'pending';
-      const tag = isPending
-        ? '<span class="sc sc-md" style="font-size:11px;">На проверке</span>'
-        : '<span class="sc sc-lo" style="font-size:11px;">Отклонено</span>';
-      return '<div class="card" style="padding:10px 12px;border-style:dashed;">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
-          '<div>' +
-            '<div style="font-size:12px;font-weight:700;">' + esc(r.subject) + ' — <b>' + esc(r.grade) + '</b></div>' +
-            (r.comment ? '<div style="font-size:11px;color:var(--sub);margin-top:2px;">' + esc(r.comment) + '</div>' : '') +
-          '</div>' +
-          '<div style="display:flex;align-items:center;gap:6px;">' +
-            tag +
-            '<button class="btn-ic del" onclick="delGradeReq(' + r.id + ')"><i data-lucide="x" style="width:14px;height:14px;"></i></button>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
-    }).join('');
-  }
-
-  const admBox = document.getElementById('admin-grade-reqs');
-  const badge = document.getElementById('pending-reqs-badge');
-  if (!admBox) return;
-
-  const pending = allGradeReqs.filter(r => r.status === 'pending');
-  if (badge) badge.textContent = pending.length;
-
-  admBox.innerHTML = pending.length ? pending.map(r =>
-    '<div class="r-item" style="flex-direction:column;align-items:stretch;">' +
-      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
-        '<div>' +
-          '<div style="font-weight:700;font-size:13px;">' + esc(r.student_name) + '</div>' +
-          '<div style="font-size:12px;color:var(--sub);">' + esc(r.subject) + '</div>' +
-          (r.comment ? '<div style="font-size:11px;color:#93C5FD;margin-top:2px;">«' + esc(r.comment) + '»</div>' : '') +
-        '</div>' +
-        '<span class="sc sc-md">' + esc(r.grade) + '</span>' +
-      '</div>' +
-      '<div style="display:flex;gap:6px;margin-top:8px;">' +
-        '<button class="btn" style="flex:1;padding:6px;font-size:12px;background:rgba(16,185,129,0.22);border-color:rgba(52,211,153,0.4);color:#6EE7B7;" onclick="approveGradeReq(' + r.id + ')">Одобрить</button>' +
-        '<button class="btn" style="flex:1;padding:6px;font-size:12px;background:rgba(244,63,94,0.18);border-color:rgba(244,63,94,0.35);color:#FDA4AF;" onclick="rejectGradeReq(' + r.id + ')">Отклонить</button>' +
-      '</div>' +
-    '</div>'
-  ).join('') : '<div style="font-size:12px;color:var(--sub);">Новых заявок нет</div>';
-  lucide.createIcons();
-}
-
-async function approveGradeReq(id) {
+async function addGrade() {
   if (!canManage()) return;
-  const req = allGradeReqs.find(r => r.id === id);
-  if (!req) return;
-  const { error } = await sb.from('grades').insert([{
-    student_name: req.student_name,
-    subject: req.subject,
-    grade: req.grade,
-    comment: req.comment,
-    group_name: req.group_name || currentGroup
-  }]);
-  if (error) return alert('Ошибка при сохранении оценки: ' + error.message);
-  await sb.from('grade_requests').update({ status: 'approved' }).eq('id', id);
-  await Promise.all([loadGrades(), loadGradeRequests()]);
-  renderProfile();
-}
-
-async function rejectGradeReq(id) {
-  if (!canManage()) return;
-  await sb.from('grade_requests').update({ status: 'rejected' }).eq('id', id);
-  await loadGradeRequests();
-}
-
-async function delGradeReq(id) {
-  await sb.from('grade_requests').delete().eq('id', id);
-  await loadGradeRequests();
-  initAllGlassSelects();
-}
-
-function enhanceSelect(sel) {
-  if (!sel || sel.dataset.glassInit || sel.id === 'group-switcher') return;
-  sel.dataset.glassInit = '1';
-  sel.style.display = 'none';
-
-  const wrap = document.createElement('div');
-  wrap.className = 'g-sel-wrap';
-  if (sel.id === 'f-g-stud' && currentUser && !canManage()) {
-    wrap.style.display = 'none';
-  }
-  sel.parentNode.insertBefore(wrap, sel);
-  wrap.appendChild(sel);
-
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'g-sel-btn';
-  btn.innerHTML = '<span class="g-sel-txt"></span><svg class="g-sel-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>';
-
-  const menu = document.createElement('div');
-  menu.className = 'g-sel-menu';
-
-  const search = document.createElement('input');
-  search.type = 'text';
-  search.className = 'g-sel-search';
-  search.placeholder = 'Поиск...';
-
-  const list = document.createElement('div');
-  list.className = 'g-sel-list';
-
-  menu.appendChild(search);
-  menu.appendChild(list);
-  wrap.appendChild(btn);
-  wrap.appendChild(menu);
-
-  function renderOptions(q) {
-    const query = (q || '').trim().toLowerCase();
-    const opts = [...sel.options];
-    const filtered = opts.filter(o => o.textContent.toLowerCase().includes(query));
-    search.style.display = opts.length > 5 ? 'block' : 'none';
-
-    list.innerHTML = filtered.length ? filtered.map(o =>
-      '<div class="g-sel-opt ' + (o.value === sel.value ? 'active' : '') + '" data-val="' + escAttr(o.value) + '">' + esc(o.textContent) + '</div>'
-    ).join('') : '<div class="g-sel-empty">Ничего не найдено</div>';
-
-    list.querySelectorAll('.g-sel-opt').forEach(el => {
-      el.onclick = () => {
-        sel.value = el.dataset.val;
-        sel.dispatchEvent(new Event('change'));
-        syncText();
-        closeMenu();
-      };
-    });
-  }
-
-  function syncText() {
-    const cur = sel.options[sel.selectedIndex] || sel.options[0];
-    btn.querySelector('.g-sel-txt').textContent = cur ? cur.textContent : 'Выберите...';
-  }
-
-  function closeMenu() {
-    btn.classList.remove('open');
-    menu.classList.remove('open');
-  }
-
-  btn.onclick = (e) => {
-    e.stopPropagation();
-    const isOpen = menu.classList.contains('open');
-    document.querySelectorAll('.g-sel-menu.open').forEach(m => m.classList.remove('open'));
-    document.querySelectorAll('.g-sel-btn.open').forEach(b => b.classList.remove('open'));
-    if (!isOpen) {
-      search.value = '';
-      renderOptions('');
-      btn.classList.add('open');
-      menu.classList.add('open');
-      if (search.style.display !== 'none') setTimeout(() => search.focus(), 40);
-    }
-  };
-
-  search.onclick = (e) => e.stopPropagation();
-  search.oninput = () => renderOptions(search.value);
-
-  sel._syncGlass = () => { syncText(); renderOptions(search.value); };
-  new MutationObserver(() => sel._syncGlass()).observe(sel, { childList: true });
-  syncText();
-}
-
-function initAllGlassSelects() {
-  document.querySelectorAll('select').forEach(enhanceSelect);
-}
-function updateSyncTimestamp() {
-  const el = document.getElementById('last-sync-time');
-  if (!el) return;
-  const now = new Date();
-  el.textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-}
-
-let autoSyncTimer = null;
-const SYNC_INTERVAL_MS = 60000;
-
-function isUserInteracting() {
-  const active = document.activeElement;
-  const isTyping = active && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName);
-  const isDropdownOpen = document.querySelector('.g-sel-menu.open') !== null;
-  const isModalOpen = document.querySelector('.modal-bg.open') !== null;
-  return isTyping || isDropdownOpen || isModalOpen;
-}
-
-async function runAutoSync() {
-  if (!currentUser || document.hidden || isUserInteracting()) return;
-  try {
-    const tasks = [
-      loadSchedule(false),
-      loadGrades(),
-      loadAttendance(),
-      loadTasks(),
-      loadNews(),
-      loadGradeRequests()
-    ];
-    if (canManage()) tasks.push(loadUsersList());
-    await Promise.allSettled(tasks);
+  const student_name = document.getElementById('g-stud').value;
+  const subject = document.getElementById('g-subj').value;
+  const grade = document.getElementById('g-val').value;
+  const comment = document.getElementById('g-comm').value.trim();
+  const { error } = await sb.from('grades').insert([{ student_name, subject, grade, comment, group_name: currentGroup }]);
+  if (!error) {
+    document.getElementById('g-comm').value = '';
+    await loadGrades();
     renderProfile();
-    updateSyncTimestamp();
-  } catch (e) {
-    console.warn('Ошибка автообновления:', e);
+    alert('Оценка сохранена');
+  } else {
+    alert(error.message);
   }
 }
 
-function startAutoSync() {
-  if (autoSyncTimer) clearInterval(autoSyncTimer);
-  autoSyncTimer = setInterval(runAutoSync, SYNC_INTERVAL_MS);
+async function addAttendance() {
+  if (!canManage()) return;
+  const student_name = document.getElementById('att-stud').value;
+  const subject = document.getElementById('att-subj').value;
+  const date = document.getElementById('att-date').value;
+  const status = document.getElementById('att-status').value;
+  const { error } = await sb.from('attendance').insert([{ student_name, subject, date, status, group_name: currentGroup }]);
+  if (!error) {
+    await loadAttendance();
+    renderProfile();
+    alert('Отметка сохранена');
+  } else {
+    alert(error.message);
+  }
 }
 
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) {
-    runAutoSync();
-    startAutoSync();
-  } else if (autoSyncTimer) {
-    clearInterval(autoSyncTimer);
-  }
-});
-async function switchGroup(newGroup) {
-  if (!canSwitchGroups()) return;
-  if (!GROUPS_ORDER.includes(newGroup)) return;
-  currentGroup = newGroup;
-  localStorage.setItem('ngok_active_group', currentGroup);
-
-  syncGroupHeaderUI();
-  scheduleData = [];
-  document.getElementById('sch-box').innerHTML = '<div class="empty">Загружаю расписание...</div>';
-
-  await loadRoster();
-  await loadSchedule(true);
-  await Promise.all([loadGrades(), loadAttendance(), loadTasks(), loadNews(), loadGradeRequests()]);
-  if (canManage()) loadUsersList();
-  renderProfile();
+async function addTask() {
+  if (!canManage()) return;
+  const subject = document.getElementById('t-subj').value;
+  const description = document.getElementById('t-desc').value.trim();
+  const deadline = document.getElementById('t-date').value || null;
+  const is_urgent = document.getElementById('t-urg').checked;
+  if (!description) return alert('Введите задание');
+  await sb.from('tasks').insert([{ subject, description, deadline, is_urgent, group_name: currentGroup }]);
+  document.getElementById('t-desc').value = '';
+  loadTasks();
+  alert('Добавлено');
 }
-async function loadSchedule(manual) {
-  if (manual) scheduleData = [];
-  const cacheKey = 'ngok_sch_' + currentGroup;
-  const cached = localStorage.getItem(cacheKey);
-  if (cached && !manual) {
-    try { scheduleData = JSON.parse(cached); updateDays(); } catch(e){}
-  }
 
+async function addNews() {
+  const isAdminUser = currentUser && (isProtectedAdmin(currentUser.tg_id) || currentUser.role === 'admin');
+  if (!isAdminUser) return alert('Публиковать объявления может только администратор');
+  const title = document.getElementById('n-title').value.trim();
+  const body = document.getElementById('n-body').value.trim();
+  if (!title || !body) return alert('Заполните поля');
+  const authorRole = ROLE_NAMES[currentUser?.role] || 'Староста';
+  await sb.from('announcements').insert([{ title, body, author_role: authorRole, group_name: currentGroup }]);
   try {
-    const fnUrl = CONFIG.SUPABASE_URL + '/functions/v1/get-schedule';
-    const r = await fetch(fnUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'apikey': CONFIG.SUPABASE_ANON_KEY,
-        'Authorization': 'Bearer ' + CONFIG.SUPABASE_ANON_KEY
-      },
-      body: JSON.stringify({ group: currentGroup })
-    });
-    const data = await r.json();
-    if (data && Array.isArray(data.schedule)) {
-      scheduleData = data.schedule;
-      localStorage.setItem(cacheKey, JSON.stringify(scheduleData));
-      updateDays();
-      updateSyncTimestamp();
-      if (!scheduleData.length) {
-        document.getElementById('sch-box').innerHTML = '<div class="empty">Для группы ' + esc(currentGroup) + ' пар пока нет (строк в таблице: ' + (data.totalRows || 0) + ')</div>';
-      }
-      return;
-    }
-    if (data && data.error) console.error('Edge Function error:', data.error);
-  } catch(e) {
-    console.error('Fetch error:', e);
-  }
-
-  if (!scheduleData.length) {
-    document.getElementById('sch-box').innerHTML = '<div class="empty">Не удалось загрузить расписание. Проверьте интернет.</div>';
-  }
+    await sb.functions.invoke('broadcast-news', { body: { title, body, authorRole, group_name: currentGroup } });
+  } catch (e) {}
+  document.getElementById('n-title').value = '';
+  document.getElementById('n-body').value = '';
+  loadNews();
+  alert('Опубликовано');
 }
 
-function updateDays() {
-  const days = [...new Set(scheduleData.map(x => x.day))];
-  const sel = document.getElementById('f-day');
-  const prev = sel.value;
-  sel.innerHTML = '<option value="">Все дни недели</option>' + days.map(d => '<option value="' + escAttr(d) + '">' + esc(d) + '</option>').join('');
-  if (days.includes(prev)) sel.value = prev;
-  renderSchedule();
-  if (typeof initAllGlassSelects === 'function') initAllGlassSelects();
+async function addStudentToRoster() {
+  if (!canManage()) return;
+  const inp = document.getElementById('new-stud-name');
+  const name = inp.value.trim();
+  if (!name) return;
+  await sb.from('group_roster').insert([{ full_name: name, group_name: currentGroup }]);
+  inp.value = '';
+  await loadRoster();
 }
 
-function renderSchedule() {
-  const box = document.getElementById('sch-box'), f = document.getElementById('f-day').value;
-  const flt = f ? scheduleData.filter(x => x.day === f) : scheduleData;
-  if (!flt.length) { box.innerHTML = '<div class="empty">Пар нет</div>'; return; }
-  const grp = {};
-  flt.forEach(x => (grp[x.day] = grp[x.day] || []).push(x));
-  box.innerHTML = Object.entries(grp).map(([day, list]) => {
-    const word = (list.length % 10 === 1 && list.length % 100 !== 11) ? 'пара' : ([2, 3, 4].includes(list.length % 10) && ![12, 13, 14].includes(list.length % 100)) ? 'пары' : 'пар';
-    const rowsHtml = list.map(l =>
-      '<div class="l-row">' +
-        '<div class="l-time"><div class="l-num">' + esc(l.num) + '</div><div class="l-hr">' + esc(l.time) + '</div></div>' +
-        '<div class="l-info"><div class="l-subj">' + esc(l.subj) + '</div><div class="l-teach">' + esc(l.teach) + '</div></div>' +
-        '<div class="l-room">' + (l.link ? '<a href="' + esc(l.link) + '" target="_blank" class="onl-btn">Войти</a>' : '') + '<span style="font-size:11px;font-weight:700;">' + esc(l.room || '—') + '</span></div>' +
-      '</div>'
-    ).join('');
-    return '<div class="day-box"><div class="day-hd"><span>' + esc(day) + '</span><span>' + list.length + ' ' + word + '</span></div>' + rowsHtml + '</div>';
-  }).join('');
+function copyRoster() {
+  navigator.clipboard.writeText(rosterList.map((s, i) => (i + 1) + '. ' + s).join('\n'));
+  alert('Скопировано');
 }
+
 
 initApp().then(() => {
-  updateSyncTimestamp();
   startAutoSync();
 });
+
 </script>
+</body>
+</html>
